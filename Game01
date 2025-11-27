@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Dev Decode: High-Intensity Protocol</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Playfair+Display:wght@700;900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Define Custom Violet Accent Color (Anna's aesthetic) */
+        .text-anna-accent { color: #A78BFA; } /* Muted Violet/Lavender */
+        .bg-anna-accent { background-color: #A78BFA; }
+        .hover\:bg-anna-accent:hover { background-color: #9275F3; }
+        .border-anna-accent\/50 { border-color: rgba(167, 139, 250, 0.5); }
+
+        /* Custom animations */
+        @keyframes surprise-jiggle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05) rotate(1deg); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Game Container -->
+    <div id="game-container" class="w-full max-w-md bg-gray-800 rounded-xl shadow-2xl p-6 md:p-8 space-y-6">
+
+        <!-- Header and Progress Bar (Always Visible During Quiz) -->
+        <header id="header" class="hidden">
+            <h1 class="title-font text-3xl font-bold text-anna-accent mb-2 text-center">ACCESS PROTOCOL</h1>
+            <p class="text-gray-400 text-center mb-4 text-sm">Challenge for Anna</p>
+            <div id="progress-bar" class="flex justify-between items-center space-x-2 p-2 bg-gray-700 rounded-full shadow-inner">
+                <!-- Heart icons will be dynamically inserted here -->
+            </div>
+        </header>
+
+        <!-- Dynamic Screen Content -->
+        <main id="screen-content">
+            <!-- Content will be injected here (Start, Quiz, Results) -->
+        </main>
+
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const NUMBER_OF_QUESTIONS = 10;
+        const WIN_THRESHOLD = 7;
+
+        // --- Custom Intensity Messages (Rotating Pool) ---
+        const CORRECT_MESSAGES = [
+            "CRITICAL HIT! Yeah bitch, you knew that! The vault trembles.",
+            "SYSTEM ACKNOWLEDGED. That's a point for the Inner Circle. The pressure is on!",
+            "UNBELIEVABLE! You are a psychic. The Protocol continues. +1.",
+            "HACKED! You just bypassed the complexity. Yeah bitch! Dev's mind is exposed.",
+            "DEV'S MIND READ. That was flawless. We're in too deep now, Anna.",
+            "ACCESS VERIFIED. You earned that. The machine bows to your knowledge.",
+            "BULLSEYE! You saw right through the subjective nonsense. Yeah bitch!",
+            "HIGH PRIORITY MATCH. Dev cannot hide his preferences from you. +1 point secured.",
+            "LOCK BREACHED. We didn't think you'd get that one. Keep pushing!",
+            "IMPRESSIVE. The subjective difficulty was no match. Yeah bitch!"
+        ];
+
+        const INCORRECT_MESSAGES = [
+            "DATA MISSING. Koi na, but the path to victory just got steeper. Subjective failure.",
+            "ACCESS DENIED. That's a high-stakes miss. The error is logged, Anna.",
+            "PROTOCOL WARNING. You're losing ground. Koi na, try to recover before it's too late!",
+            "THE VAULT REMAINS CLOSED. Dev’s innermost thought remains a mystery.",
+            "HEART SCAN FAILED. Close, but no cigar. Koi na, focus up!",
+            "RE-EVALUATE. You chose... poorly. The system punishes hesitation.",
+            "NEGATIVE CONFIRMATION. That's a severe blow to your progress. Koi na.",
+            "MISFIRED. The difficulty was intentional. You fell for the trap, Anna.",
+            "ERROR: MISJUDGMENT. The pressure is getting to you. Koi na, next question.",
+            "FAILURE TO DECODE. We expected more. The consequences are approaching."
+        ];
+        
+        // --- Game Data (100 Questions) ---
+        const LARGE_QUESTION_POOL = [
+            { question: "If Dev had to choose a superpower, which one would he pick?", options: ["Teleportation (for easy travel).", "Ability to instantly learn any skill.", "Perfect foresight.", "Super speed (to finish chores quickly)."] },
+            { question: "Which type of documentary is Dev most likely to watch spontaneously at 2 AM?", options: ["Historical true crime.", "The complexities of deep-sea life.", "The failure of a massive tech company.", "The history of a niche music genre."] },
+            { question: "If Dev could only wear one single fabric for the rest of his life (for comfort), what would it be?", options: ["Supersoft Merino Wool.", "High-tech, stretchy athletic blend.", "Vintage, worn-in cotton tee.", "Silk/Cashmere blend."] },
+            { question: "What single item does Dev secretly wish he owned, but would never buy for himself?", options: ["A high-end designer watch.", "A vintage motorcycle.", "A professional-grade espresso machine.", "A piece of original, expensive art."] },
+            { question: "If Dev had to get a full-sleeve tattoo tomorrow, what would its central theme be?", options: ["A hyper-realistic forest scene.", "A map of the constellations and nebula.", "Minimalist black-and-white architectural blueprints.", "A collage of his favorite movie quotes."] },
+            { question: "A stressful work deadline is approaching. Where would Dev prefer to be working from?", options: ["A busy, loud café (for background energy).", "A quiet, minimalist home office.", "A park bench with headphones and sun.", "A library study carrel."] },
+            { question: "If Dev received a million dollars today, what would be the single *most immediate* thing he would spend money on?", options: ["A gift for Anna.", "Paying off debt.", "A flight to an exotic location.", "Hiring a personal chef."] },
+            { question: "Which of these traits does Dev value most in a new friend (besides loyalty)?", options: ["A quick, dry sense of humor.", "High intellectual curiosity.", "Boldness and spontaneity.", "Being an excellent listener."] },
+            { question: "If Dev had to give up all his electronics except one, which one would he keep?", options: ["His phone.", "His laptop.", "His noise-canceling headphones.", "His gaming console."] },
+            { question: "If Dev were a mythical creature, which would most align with his inner personality?", options: ["A quiet, observant Sphinx.", "A chaotic, powerful Thunderbird.", "A protective, solitary Dragon.", "A playful, mischievous Pixie."] },
+            { question: "When Dev is feeling completely overwhelmed, what fictional character's philosophy does he secretly try to adopt?", options: ["The calm efficiency of Sherlock Holmes.", "The patient stoicism of Yoda.", "The cynical realism of Doctor House.", "The unyielding optimism of Ted Lasso."] },
+            { question: "Which season is Dev's favorite to experience, solely based on the emotional mood it sets?", options: ["Deep, cozy Winter.", "Bright, optimistic Spring.", "Lazy, endless Summer.", "Crisp, reflective Autumn."] },
+            { question: "Dev has one hour of uninterrupted free time. What is he most likely to do?", options: ["Start reading a difficult book.", "Listen to a complicated music album.", "Organize a digital folder.", "Attempt a new recipe."] },
+            { question: "If Dev had to teach a university course, what niche subject would he choose?", options: ["The Philosophy of Video Games.", "Advanced Excel for Everyday Life.", "The History of Obscure Cryptids.", "Intro to Cold Brew Chemistry."] },
+            { question: "What is Dev's preferred background noise while falling asleep?", options: ["Complete silence.", "A classic 90s sitcom playing softly.", "Lofi beats/Ambient music.", "The sound of rain or white noise."] },
+            { question: "If Dev were forced to start a viral trend, what would it involve?", options: ["A complicated but cool dance challenge.", "A daily photo of what you're reading.", "A minimalist life hack challenge.", "Reviewing the world's worst dad jokes."] },
+            { question: "In a survival situation, which skill does Dev secretly believe he would excel at?", options: ["Finding and purifying water.", "Building a secure shelter.", "Negotiating with hostile parties.", "Starting a fire without tools."] },
+            { question: "When picking a new coffee shop, what is Dev's highest priority?", options: ["The speed of the Wi-Fi.", "The quality/texture of the seating.", "The complexity of the drink menu.", "The obscurity of the location."] },
+            { question: "What kind of movie ending makes Dev the most emotionally satisfied?", options: ["The bittersweet ending where a hero sacrifices everything.", "The shocking twist that changes the whole context.", "The perfectly logical and neat conclusion.", "The ambiguous ending that leaves room for thought."] },
+            { question: "Dev must give a spontaneous 5-minute presentation. What topic is he most confident speaking on?", options: ["The mechanics of a common object (e.g., a zipper).", "A detailed sports moment from years ago.", "The best way to save money on a utility.", "The plot holes in a recent blockbuster movie."] },
+            { question: "If he could choose a different era to live in, which would appeal most to Dev's personality?", options: ["The future (post-AI, sci-fi).", "The 1920s (jazz and artistic boom).", "The medieval period (simpler rules, high adventure).", "The late 1990s (pre-social media internet)."] },
+            { question: "Dev is looking for a new hobby. Which of these is he most likely to invest time and money into?", options: ["Learning a classical instrument.", "Amateur photography/videography.", "Restoring old furniture.", "Competitive board gaming."] },
+            { question: "If Dev had to design a uniform for himself, what would be the defining characteristic?", options: ["An absurd amount of pockets.", "Hidden technology/gadgets.", "A specific, unique texture (e.g., corduroy).", "A signature hat or cap."] },
+            { question: "What style of party does Dev genuinely prefer attending?", options: ["A small, focused dinner party.", "A loud, high-energy dance party.", "A costume or themed party.", "A casual night watching a movie."] },
+            { question: "Dev needs to name a sailboat. Which category would his choice fall under?", options: ["A serious, mythological reference.", "A silly, self-deprecating joke.", "A reference to a favorite song lyric.", "A sleek, one-word name (e.g., 'Apex')."] },
+            { question: "What piece of home technology is Dev secretly the most judgmental about?", options: ["The volume of the refrigerator.", "The quality of the toaster.", "The placement of the main TV.", "The efficiency of the washing machine."] },
+            { question: "Which fictional government/organization does Dev respect the most for its theoretical efficiency?", options: ["The Jedi Council.", "The Starfleet Federation.", "The government of Wakanda.", "The Ministry of Magic."] },
+            { question: "If Dev had a personal mascot, what animal would it be?", options: ["A highly intelligent Raven.", "A slow, wise Tortoise.", "An elusive, powerful Snow Leopard.", "A hyper-alert Meerkat."] },
+            { question: "Dev is browsing a bookstore. Which section is he guaranteed to check first?", options: ["Modern Philosophy.", "Science Fiction/Fantasy.", "Biographies of eccentrics.", "Complex Cookbooks."] },
+            { question: "If Dev could swap careers with any fictional character for one month, who would he choose?", options: ["Tony Stark (Genius Inventor).", "James Bond (Spy).", "Michael Scott (Comedian/Manager).", "Indiana Jones (Adventurer)."] },
+            { question: "What is Dev's emotional reaction to receiving a highly sentimental, handmade gift?", options: ["Immediately tearing up and getting speechless.", "Overcompensating with loud enthusiasm.", "Carefully analyzing the effort and materials.", "Jokingly acting ungrateful to hide vulnerability."] },
+            { question: "What type of challenge is Dev more likely to spend an unreasonable amount of time trying to master?", options: ["A difficult video game speedrun.", "A complex 1,000 piece puzzle.", "Learning a basic new language.", "Solving a tricky mechanical lock."] },
+            { question: "If Dev were a color, which one best represents his internal mood?", options: ["Deep Forest Green.", "Stormy Grey-Blue.", "Bright Neon Orange.", "Muted Cream/Beige."] },
+            { question: "What is Dev's subconscious tendency when entering a new room with people?", options: ["Finding the best exit route.", "Scanning for anyone he knows.", "Immediately checking the Wi-Fi signal.", "Assessing the overall lighting and mood."] },
+            { question: "If Dev were tasked with choosing a universal background music for the world, what genre would he secretly pick?", options: ["90s Trip Hop.", "Minimalist Classical.", "Upbeat Jazz Fusion.", "Ambient Electronic."] },
+            { question: "When arguing, which tactic is Dev most likely to employ, even unintentionally?", options: ["Using historical facts to support his point.", "Becoming extremely quiet and analytical.", "Employing humor to diffuse tension.", "Focusing relentlessly on precise definitions of words."] },
+            { question: "What type of vacation does Dev find most mentally restorative?", options: ["A bustling city exploration.", "A complete silence retreat in the mountains.", "An all-inclusive resort with no planning.", "A road trip with no destination."] },
+            { question: "What chore does Dev secretly perform with the most intense focus and attention to detail?", options: ["Washing and detailing his car.", "Folding laundry perfectly.", "Cleaning the bathroom mirror.", "Organizing the refrigerator."] },
+            { question: "If Dev could design a new piece of apparel for his wardrobe, what would it be?", options: ["A jacket with built-in charging ports.", "A perfectly tailored, heavy wool coat.", "Slippers with memory foam and heating elements.", "Pants with a hidden snack compartment."] },
+            { question: "What is Dev's go-to method for remembering a new person's name?", options: ["Silently repeating it five times.", "Creating a silly mnemonic device.", "Trying to find their name tag/badge.", "Writing it down immediately in his notes."] },
+            { question: "If Dev were a type of architecture, what would he be?", options: ["Art Deco (Sleek, geometric).", "Brutalist (Raw, honest structure).", "Victorian (Complex, detailed).", "Mid-Century Modern (Clean, functional)."] },
+            { question: "When meeting up with a group, what role does Dev typically fall into?", options: ["The planner/coordinator.", "The quiet observer.", "The constant jokester.", "The person who brings the best food/drinks."] },
+            { question: "What physical activity does Dev do primarily to relieve stress (even if he won't admit it)?", options: ["A long, aimless walk.", "Intense lifting at the gym.", "Chopping vegetables with extreme focus.", "A highly competitive sport."] },
+            { question: "If Dev were a fictional villain, what would be his signature, non-violent method of torture?", options: ["Perfectly organized bureaucracy.", "Playing terrible music at low volume forever.", "Requiring endless, pointless meetings.", "Creating complex, unwinnable puzzles."] },
+            { question: "What is Dev's most deeply entrenched, irrational superstition?", options: ["Knocking on wood religiously.", "Avoiding cracking mirrors.", "Never saying something good is permanent.", "Having a 'lucky' piece of clothing."] },
+            { question: "Which type of social event gives Dev the most low-level anxiety?", options: ["A networking event.", "A child's birthday party.", "A formal wedding reception.", "A loud sports bar gathering."] },
+            { question: "What is Dev's ideal form of public transportation?", options: ["A quiet, clean bullet train.", "A classic, double-decker bus.", "A well-maintained bicycle.", "A driverless, electric shuttle."] },
+            { question: "If Dev had to get rid of one of his five senses, which one would he sacrifice?", options: ["Smell.", "Taste.", "Hearing.", "Touch."] },
+            { question: "What is Dev's hidden talent related to observation?", options: ["Perfectly mimicking regional accents.", "Identifying subtle shifts in body language.", "Spotting continuity errors in movies.", "Remembering license plate numbers."] },
+            { question: "When buying a gift for someone, what is Dev's primary focus?", options: ["Is it the most practical item they need?", "Is it incredibly unique and niche?", "Is it the highest quality version of a basic item?", "Does it reference an inside joke?"] },
+            { question: "If Dev opened a restaurant, what would be the single-focus specialty dish?", options: ["Artisanal grilled cheese.", "Complex, 12-hour brisket.", "Gourmet fried chicken sandwich.", "A perfect bowl of ramen."] },
+            { question: "Which famous historical figure does Dev secretly admire most for their tenacity?", options: ["Leonardo da Vinci.", "Ernest Shackleton.", "Queen Victoria.", "Alexander the Great."] },
+            { question: "What is Dev's immediate instinct when someone makes a slightly offensive joke?", options: ["Laughing nervously and looking away.", "Immediately challenging the joke's premise.", "Ignoring it completely.", "Making an even worse joke to test boundaries."] },
+            { question: "If Dev designed a video game, what would its defining characteristic be?", options: ["Deep, branching narrative paths.", "Hyper-realistic graphics.", "A completely non-violent environment.", "An incredibly difficult, physics-based mechanic."] },
+            { question: "What is Dev's biggest time-waster when he should be doing something productive?", options: ["Scrolling social media feeds.", "Deep-diving into Wikipedia articles.", "Rearranging his desktop/phone apps.", "Staring blankly out the window."] },
+            { question: "When walking outside, what does Dev pay the most attention to?", options: ["The weather forecast/clouds.", "Other people's shoes/outfits.", "The structural integrity of buildings.", "The sound of traffic."] },
+            { question: "If Dev had a personal theme song for entering a room, what would it be?", options: ["A slow, dramatic orchestral piece.", "A funk bass riff.", "A classic rock power chord.", "A quiet, acoustic guitar strum."] },
+            { question: "What inanimate object in his life does Dev secretly have the most respect for?", options: ["His favorite mug.", "His mattress.", "His worn-out pair of boots.", "His main cooking knife."] },
+            { question: "If Dev could only wear one hairstyle forever, which would he choose?", options: ["Buzzcut (low maintenance).", "Classic side-part.", "Long, artistic ponytail.", "A carefully messy, voluminous style."] },
+            { question: "What is Dev's primary consideration when choosing a new piece of technology?", options: ["Future-proofing and longevity.", "The design aesthetic.", "The cheapest possible price.", "How open-source the software is."] },
+            { question: "When Dev tells a story, which detail is he most likely to exaggerate for effect?", options: ["The size/scale of the event.", "The emotional reaction of the audience.", "How clever
